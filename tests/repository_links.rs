@@ -19,7 +19,9 @@ fn notes_dir() -> (tempfile::TempDir, PathBuf) {
 fn repository_with(notes: &[(&str, &str)]) -> (tempfile::TempDir, Repository) {
     let (dir, root) = notes_dir();
     for (name, content) in notes {
-        std::fs::write(root.join(name), content).unwrap();
+        let path = root.join(name);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, content).unwrap();
     }
     let repository = Repository::new(root.clone());
     for (name, content) in notes {
@@ -131,7 +133,7 @@ fn link_names_map_to_note_paths_and_back() {
     assert_eq!(repository.link_to_path(""), None);
     assert_eq!(
         repository.path_to_link(&root.join("sub").join("deep.pn")),
-        Some("deep".to_string())
+        Some("sub/deep".to_string())
     );
     assert_eq!(
         repository.path_to_link(&PathBuf::from("/elsewhere/x.pn")),
@@ -155,6 +157,34 @@ fn link_uris_are_percent_encoded_under_the_root() {
         uri
     );
     assert_eq!(repository.link_to_uri("", &root_uri), None);
+}
+
+#[test]
+fn link_names_with_slashes_resolve_to_notes_in_subdirectories() {
+    let (_dir, repository) = repository_with(&[]);
+    let root_uri = Url::from_directory_path(&repository.root_dir).unwrap();
+
+    let uri = repository.link_to_uri("sub dir/deep", &root_uri).unwrap();
+
+    assert!(uri.path().ends_with("/sub%20dir/deep.pn"), "{uri}");
+    assert_eq!(
+        uri.to_file_path().unwrap(),
+        repository.root_dir.join("sub dir").join("deep.pn")
+    );
+}
+
+#[test]
+fn back_links_reach_a_note_in_a_subdirectory_by_its_relative_name() {
+    let (_dir, repository) =
+        repository_with(&[("hub.pn", "[sub/child]\n"), ("sub/child.pn", "[hub]\n")]);
+    let root = &repository.root_dir;
+
+    let sources = |path: PathBuf| -> Vec<String> {
+        let back_links = repository.calculate_back_links(&path);
+        back_links.into_iter().map(|b| b.source_file).collect()
+    };
+    assert_eq!(sources(root.join("sub").join("child.pn")), ["hub"]);
+    assert_eq!(sources(root.join("hub.pn")), ["sub/child"]);
 }
 
 #[test]

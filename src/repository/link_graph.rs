@@ -4,7 +4,7 @@ use std::sync::LazyLock;
 
 use gdsl::sync_digraph::{Graph, Node as GraphNode};
 use url::Url;
-use urlencoding::encode;
+use urlencoding::{decode, encode};
 
 use crate::parser::{self, AstNode, Location};
 
@@ -31,15 +31,22 @@ impl Repository {
         file_path.exists().then_some(file_path)
     }
 
-    /// The link name of a note file under the repository root.
+    /// The link name of a note file under the repository root: its path
+    /// relative to the root, without the extension, with `/` between folders.
     pub fn path_to_link(&self, path: &Path) -> Option<String> {
         // Compared as URLs rather than with `Path::strip_prefix`: a canonicalised
         // root on Windows carries the `\\?\` prefix, while a path recovered from
         // a graph URI does not, and the two never share a prefix as paths.
         let root_uri = Url::from_directory_path(&self.root_dir).ok()?;
         let file_uri = Url::from_file_path(path).ok()?;
-        file_uri.as_str().strip_prefix(root_uri.as_str())?;
-        Some(path.file_stem()?.to_str()?.to_string())
+        let relative = file_uri.as_str().strip_prefix(root_uri.as_str())?;
+        let relative = decode(relative).ok()?;
+        Some(
+            Path::new(relative.as_ref())
+                .with_extension("")
+                .to_str()?
+                .to_string(),
+        )
     }
 
     /// The URI of the note a link name refers to, whether or not it exists.
@@ -52,7 +59,8 @@ impl Repository {
             root_path.push('/');
         }
         let mut linkuri = root_uri.clone();
-        linkuri.set_path(&format!("{}{}.pn", root_path, encode(link)));
+        let encoded_link: Vec<_> = link.split('/').map(encode).collect();
+        linkuri.set_path(&format!("{}{}.pn", root_path, encoded_link.join("/")));
         Some(Self::normalize_url_percent_encoding(&linkuri))
     }
 
