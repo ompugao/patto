@@ -166,11 +166,7 @@ fn link_names_with_slashes_resolve_to_notes_in_subdirectories() {
 
     let uri = repository.link_to_uri("sub dir/deep", &root_uri).unwrap();
 
-    assert!(uri.path().ends_with("/sub%20dir/deep.pn"), "{uri}");
-    assert_eq!(
-        uri.to_file_path().unwrap(),
-        repository.root_dir.join("sub dir").join("deep.pn")
-    );
+    assert_eq!(uri, root_uri.join("sub%20dir/deep.pn").unwrap());
 }
 
 #[test]
