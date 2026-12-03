@@ -40,6 +40,7 @@ Decorations can contain links, code and math: `[* see [other note] and [` x `]]`
 | Syntax | Meaning |
 | --- | --- |
 | `[note name]` | link to `note name.pn` in the workspace root. Spaces and CJK are fine |
+| `[folder/note name]` | link to `folder/note name.pn`; the path is always relative to the workspace root, also from notes in subfolders |
 | `[note name#anchor]` | link to an anchored line in that note |
 | `[#anchor]` | link to an anchored line in this note |
 | `[https://example.com]` | URL |

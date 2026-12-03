@@ -7,16 +7,16 @@ allowed-tools: Read, Edit, Write, Bash(patto-syntax-checker *), Bash(patto-query
 
 # Patto note taking
 
-Patto is a line-oriented outline format. A note is one `.pn` file; its name (file name without `.pn`) is what other notes link to with `[name]`.
+Patto is a line-oriented outline format. A note is one `.pn` file. Its name is its path from the workspace root without `.pn` (`ideas`, `projects/kickoff`); other notes link to it with `[name]`.
 
 Read [references/syntax.md](references/syntax.md) before writing. It lists the syntax the parser accepts and the mistakes that silently change meaning.
 
 ## Workflow
 
 1. **Find the note.**
-   - If the user names a note, open `<name>.pn` in the workspace root (the folder that holds the other `.pn` files).
+   - If the user names a note, open `<name>.pn` under the workspace root (the top folder of the notes; it may have subfolders).
    - Read the existing note first. Keep its structure, style and language. Append under the matching heading line instead of creating a new top-level section when one fits.
-   - Before linking to another note, check which notes exist (`ls *.pn`) and reuse the exact name. A link to a missing note is allowed; it is a placeholder for a future note.
+   - Before linking to another note, check which notes exist (`find . -name '*.pn'` from the root) and reuse the exact name, including its folder. A link to a missing note is allowed; it is a placeholder for a future note.
 2. **Write the content.**
    - One idea per line. Nest details with **tab characters** (never spaces).
    - Top-level lines act as headings. Make them stand out with `[** Heading]` or `[* Heading]` when the note is long.
