@@ -71,9 +71,9 @@ Embeddings follow the `[@tag src "alt/title"]` pattern.
 
 ## 8. Structural Rules for Conversion
 1. **Never use Markdown headers (`#`, `##`)**. Use indentation and `[* bold]` for emphasis.
-2. **Lists**: Do not use `-` or `*` as bullets (these are for tasks). Use plain text with tabs.
+2. **Lists**: Do not use `-` or `*` as bullets. Use plain text with tabs.
 3. **Hierarchy**: If converting a bulleted list, convert `- item` to `\titem`.
-4. **Task Symbols**: Always ensure the date follows `!`, `*`, or `-` immediately without a space if it's a task.
+4. **Tasks**: Use `{@task status=todo due=YYYY-MM-DD}` at the end of the line. Values are unquoted.
 5. **Indentation in Blocks**: Content inside `[@code]`, `[@quote]`, `[@table]`, or `[@math]` must be indented exactly one level deeper than the `[@...]` command line.
 
 ## 9. Full Example Document
