@@ -15,7 +15,7 @@ This skill fetches content from the web and converts it into the Patto Note form
 2. **Convert to Patto**:
    - Read `references/patto-syntax.md` for the syntax rules.
    - Convert the fetched content (HTML/Text/Markdown) into Patto Note format.
-   - **Important Syntax Note**: When using task symbols (`!`, `*`, `-` with dates), ensure they are placed at the **end** of the line if there is a description, or use the `{@task ...}` property.
+   - **Important Syntax Note**: Write tasks with the `{@task status=... due=...}` property at the **end** of the line. The shorthand `!date` / `*date` / `-date` syntax was removed in v0.8.0.
    - If an output file name is provided and the content contains images that are relevant to the main content, fetch and save them to `assets` directory. Use `[@img ./assets/{filename}]` to embed the image.
 3. **Validate Syntax**:
    - Save the converted content to a temporary file (e.g., `tmp.pn`).
