@@ -32,8 +32,8 @@ lsp = ["repository", "dep:tower-lsp", "dep:async-trait", "dep:fuzzy-matcher"]
 preview = ["lsp", "oembed", "dep:axum", "dep:rust-embed"]
 # Shared command-line plumbing for the bundled binaries.
 cli = ["dep:clap", "dep:clap-verbosity-flag", "dep:simplelog", "dep:glob"]
-# Fetch oEmbed HTML for twitter/x links while rendering (needs a network stack).
-oembed = ["dep:reqwest"]
+# Fetch oEmbed HTML and Synology Photos embeds (needs a network stack + credentials.toml).
+oembed = ["dep:reqwest", "dep:toml"]
 zotero = ["lsp", "dep:zotero-rs"]
 preview-tui = ["repository", "lsp", "cli", "oembed", "dep:futures", "dep:ratatui", "dep:ratatui-image", "dep:crossterm", "dep:image", "dep:open", "dep:tui-widget-list", "dep:tex2typst-rs", "dep:typst", "dep:typst-library", "dep:typst-render", "dep:typst-kit", "dep:syntect"]
 preview-tui-chafa-dyn = ["preview-tui", "ratatui-image?/chafa-dyn"]
@@ -117,6 +117,10 @@ required-features = ["repository", "cli"]
 [[bin]]
 name = "patto-preview-tui"
 required-features = ["preview-tui"]
+
+[[bin]]
+name = "patto-auth"
+required-features = ["oembed", "cli"]
 
 [package.metadata.dist]
 features = ["preview-tui-chafa-static"]
