@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/synology_photos.dart';
 import '../../../src/rust/api/types.dart';
 
 /// Absolute path of a file a note refers to by a path relative to the notes
@@ -74,6 +75,42 @@ class NoteImage extends StatelessWidget {
             gaplessPlayback: true,
             errorBuilder: (context, _, _) =>
                 _Broken(alt: image.alt ?? image.src),
+          );
+        }
+
+        if (SynologyPhotos.isSynologyPhotosUrl(image.src)) {
+          return FutureBuilder<SynologyMedia?>(
+            future: SynologyPhotos.lookup(image.src),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const _Placeholder();
+              }
+              final media = snapshot.data;
+              if (media == null) {
+                return _Broken(alt: image.alt ?? image.src);
+              }
+              if (media.localFile != null) {
+                return Image.file(
+                  media.localFile!,
+                  cacheWidth: width,
+                  fit: inline ? BoxFit.contain : BoxFit.fitWidth,
+                  gaplessPlayback: true,
+                  errorBuilder: (context, _, _) =>
+                      _Broken(alt: image.alt ?? image.src),
+                );
+              }
+              if (media.thumbnailUrl != null) {
+                return CachedNetworkImage(
+                  imageUrl: media.thumbnailUrl!,
+                  memCacheWidth: width,
+                  fit: inline ? BoxFit.contain : BoxFit.fitWidth,
+                  placeholder: (context, _) => const _Placeholder(),
+                  errorWidget: (context, _, _) =>
+                      _Broken(alt: image.alt ?? image.src),
+                );
+              }
+              return _Broken(alt: image.alt ?? image.src);
+            },
           );
         }
 

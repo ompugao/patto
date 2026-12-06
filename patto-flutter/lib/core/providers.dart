@@ -4,6 +4,7 @@ import '../src/rust/api/events.dart';
 import '../src/rust/frb_api.dart' as rust;
 import 'quick_note_intents.dart';
 import 'settings.dart';
+import 'synology_photos.dart';
 import 'workspace.dart';
 
 final settingsStoreProvider = Provider((_) => SettingsStore());
@@ -32,10 +33,15 @@ NotifierProvider<ValueNotifierOf<T>, T> valueProvider<T>(T initial) =>
 
 class SettingsNotifier extends AsyncNotifier<Settings> {
   @override
-  Future<Settings> build() => ref.read(settingsStoreProvider).load();
+  Future<Settings> build() async {
+    final settings = await ref.read(settingsStoreProvider).load();
+    SynologyPhotos.configure(settings.synologyPhotos);
+    return settings;
+  }
 
   Future<void> save(Settings next) async {
     state = AsyncData(next);
+    SynologyPhotos.configure(next.synologyPhotos);
     await ref.read(settingsStoreProvider).save(next);
   }
 
