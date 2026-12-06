@@ -38,6 +38,11 @@ pub fn router(state: AppState) -> Router {
         .route("/api/speakerdeck-embed", get(embeds::speakerdeck))
         .route("/api/slideshare-embed", get(embeds::slideshare))
         .route("/api/google-photos-embed", get(embeds::google_photos))
+        .route("/api/synology-photos-embed", get(embeds::synology_photos))
+        .route(
+            "/api/synology-photos-thumb",
+            get(embeds::synology_photos_thumb),
+        )
         .route("/api/files/{*path}", get(user_files::serve))
         .fallback(get(static_files::serve))
         .with_state(state)
