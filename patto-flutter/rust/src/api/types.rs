@@ -109,6 +109,8 @@ pub enum EmbedKind {
     },
     /// A public Google Photos share link; its thumbnail is looked up lazily.
     GooglePhotos,
+    /// A Synology Photos public share or private link; resolved lazily.
+    SynologyPhotos,
     Twitter,
     SpeakerDeck,
     SlideShare,
@@ -134,6 +136,14 @@ pub struct GooglePhotosMedia {
     /// Directly playable mp4; `None` when the share is a photo or album.
     pub video_url: Option<String>,
     pub title: Option<String>,
+}
+
+/// Media behind a public Synology Photos share link, parsed from its Open Graph tags.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SynologyPublicShareMedia {
+    pub thumbnail_url: String,
+    pub title: Option<String>,
+    pub is_video: bool,
 }
 
 /// A run of inline content inside a line.

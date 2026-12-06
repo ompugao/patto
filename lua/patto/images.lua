@@ -194,6 +194,12 @@ local function resolve(buf, m, o, on_ready)
     if not src then
       return nil, state
     end
+  elseif m.kind == "img" and embeds.kind(m.src) == "synology_photos" then
+    local thumb, thumb_state = embeds.thumbnail(m.src, on_ready)
+    if not thumb then
+      return nil, thumb_state
+    end
+    src, state, cached = thumb, thumb_state, true
   end
   -- A cached thumbnail is already an absolute path; snacks' resolve hook is
   -- meant for paths written in the note.

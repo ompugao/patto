@@ -3,6 +3,7 @@
 use patto::markdown::{MarkdownFlavor, MarkdownRendererOptions};
 use patto::parser::{self, AstNode, AstNodeKind, Property};
 use patto::renderer::{MarkdownRenderer, Renderer};
+use patto::synology_photos::is_synology_photos_url;
 use patto::utils::{get_gyazo_img_src, get_youtube_id, is_google_photos_url};
 use url::Url;
 
@@ -260,6 +261,9 @@ fn embed_kind(link: &str) -> EmbedKind {
     }
     if is_google_photos_url(link) {
         return EmbedKind::GooglePhotos;
+    }
+    if is_synology_photos_url(link) {
+        return EmbedKind::SynologyPhotos;
     }
     let Some(host) = Url::parse(link)
         .ok()

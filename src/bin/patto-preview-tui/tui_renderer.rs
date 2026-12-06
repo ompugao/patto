@@ -4,6 +4,7 @@ use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
 
 use patto::parser::{AstNode, AstNodeKind, Property, TaskStatus};
+use patto::synology_photos::is_synology_photos_url;
 use patto::utils::{get_gyazo_img_src, is_google_photos_url};
 
 /// Action to perform when a focusable item is activated.
@@ -585,9 +586,9 @@ fn inline_embed(
         base_style.fg(color).add_modifier(Modifier::UNDERLINED),
         LinkAction::OpenUrl(link.to_string()),
     );
-    // Shared Google Photos have no inline player; show the thumbnail
-    // below the link (the image cache resolves the share page to it).
-    if is_google_photos_url(link) {
+    // Shared Google Photos and Synology Photos have no inline player; show the
+    // thumbnail below the link (the image cache resolves them).
+    if is_google_photos_url(link) || is_synology_photos_url(link) {
         return InlineResult::ImageBlock {
             src: link.to_string(),
             alt: title.map(str::to_string),

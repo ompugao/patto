@@ -30,12 +30,21 @@ local TWITTER_HOSTS = {
 }
 
 function M.parse_url(url)
-  local scheme, authority, path, query = url:match("^(%a[%w+.-]*)://([^/?#]*)([^?#]*)%??([^#]*)")
+  local scheme, authority, path, query, fragment =
+    url:match("^(%a[%w+.-]*)://([^/?#]*)([^?#]*)%??([^#]*)#?(.*)$")
   if not scheme then
     return
   end
-  local host = authority:gsub("^.*@", ""):gsub(":%d+$", ""):lower()
-  return { scheme = scheme:lower(), host = host, path = path, query = query }
+  local host_port = authority:gsub("^.*@", ""):lower()
+  local host = host_port:gsub(":%d+$", "")
+  return {
+    scheme = scheme:lower(),
+    host = host,
+    host_port = host_port,
+    path = path,
+    query = query,
+    fragment = fragment ~= "" and fragment or nil,
+  }
 end
 
 local function query_param(query, name)
@@ -74,6 +83,41 @@ local function is_google_photos(u)
     or (u.host == "photos.google.com" and u.path:find("/share/") ~= nil)
 end
 
+local function is_synology_public_share(u)
+  local path = u.path:gsub("/+$", "")
+  local token = path:match("^/photo/mo/sharing/([%w_-]+)$") or path:match("^/mo/sharing/([%w_-]+)$")
+  return token ~= nil and #token >= 4 and #token <= 64
+end
+
+local function is_synology_private(u)
+  if not u.fragment then
+    return false
+  end
+  local frag_path = u.fragment:match("^([^?]*)") or ""
+  local segments = {}
+  for seg in frag_path:gmatch("[^/]+") do
+    segments[#segments + 1] = seg
+  end
+  if #segments < 2 then
+    return false
+  end
+  local space = segments[1]
+  if space ~= "personal_space" and space ~= "shared_space" and space ~= "album" then
+    return false
+  end
+  for i = 1, #segments - 1 do
+    local marker = segments[i]
+    if (marker == "item" or marker == "album" or marker == "folder") and segments[i + 1]:match("^%d+$") then
+      return true
+    end
+  end
+  return false
+end
+
+local function is_synology_photos(u)
+  return is_synology_public_share(u) or is_synology_private(u)
+end
+
 function M.kind(url)
   if M.is_pdf(url) then
     return "pdf"
@@ -87,6 +131,9 @@ function M.kind(url)
   end
   if is_google_photos(u) then
     return "google_photos"
+  end
+  if is_synology_photos(u) then
+    return "synology_photos"
   end
   if TWITTER_HOSTS[u.host] then
     return "twitter"
@@ -139,7 +186,7 @@ function M.absolute(url, base)
   if url:sub(1, 2) == "//" then
     return u.scheme .. ":" .. url
   end
-  local origin = u.scheme .. "://" .. u.host
+  local origin = u.scheme .. "://" .. (u.host_port or u.host)
   if url:sub(1, 1) == "/" then
     return origin .. url
   end
@@ -202,6 +249,39 @@ local function fetch_page_image(url, cb, as_browser)
   end)
 end
 
+local function fetch_synology_public_image(url, cb)
+  local marker = "\n__PATTO_FINAL_URL__:"
+  curl({ "-A", USER_AGENT, "--max-filesize", "5000000", "-w", marker .. "%{url_effective}", url }, function(r)
+    if r.code ~= 0 then
+      return cb(nil, true)
+    end
+    local html, final_url = r.stdout:match("^(.*)\n__PATTO_FINAL_URL__:([^\r\n]*)$")
+    html = html or r.stdout
+    final_url = (final_url and final_url ~= "") and final_url or url
+    local image = M.og_meta(html, "og:image")
+    cb(image and M.absolute(image, final_url), false)
+  end)
+end
+
+local function download_synology_private(url, base, cb)
+  local part = base .. ".part"
+  local done = vim.schedule_wrap(function(r)
+    local uv = vim.uv or vim.loop
+    if r.code ~= 0 then
+      uv.fs_unlink(part)
+      return cb(true)
+    end
+    local mime = (r.stdout or ""):match("^%s*([^;%s]*)") or ""
+    local ext = EXTENSIONS[mime:lower()] or "jpg"
+    uv.fs_rename(part, base .. "." .. ext)
+    cb(false)
+  end)
+  local ok = pcall(vim.system, { "patto-auth", "synology", "thumb", url, "-o", part }, { text = true }, done)
+  if not ok then
+    done({ code = -1, stdout = "" })
+  end
+end
+
 -- cb(thumbnail_url, network_error)
 local lookups = {
   youtube = function(url, cb)
@@ -212,6 +292,7 @@ local lookups = {
       cb(image and M.google_photos_thumb(image), err)
     end, true)
   end,
+  synology_photos = fetch_synology_public_image,
   twitter = function(url, cb)
     local id = tweet_id(url)
     if not id then
@@ -298,6 +379,13 @@ function M.thumbnail(url, on_ready)
     pending[url] = nil
     failed[url] = err or nil
     on_ready()
+  end
+  if kind == "synology_photos" then
+    local u = M.parse_url(url)
+    if u and is_synology_private(u) then
+      download_synology_private(url, base, finish)
+      return nil, "pending"
+    end
   end
   lookup(url, function(thumb, err)
     if thumb then
