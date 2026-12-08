@@ -211,6 +211,23 @@ fn google_photos_links_that_are_not_shares_are_plain_cards() {
 }
 
 #[test]
+fn synology_photos_public_and_private_links_are_recognised() {
+    for src in [
+        "https://photos.ompugao.com/mo/sharing/Bj42b4lZe",
+        "https://photos.ompugao.com/#/personal_space/timeline/item/111730",
+        "https://photos.ompugao.com/#/personal_space/timeline/item/111706",
+        "https://nas.tailnet.ts.net:5001/photo/#/shared_space/folder/5/item/99",
+    ] {
+        let blocks = blocks(&format!("[@embed {src}]\n"));
+        assert_eq!(
+            sole_embed(&blocks[0]).kind,
+            EmbedKind::SynologyPhotos,
+            "{src}"
+        );
+    }
+}
+
+#[test]
 fn remote_embeds_of_unknown_sites_become_cards() {
     let blocks = blocks("[@embed https://example.com/post Post]\n");
     let embed = sole_embed(&blocks[0]);

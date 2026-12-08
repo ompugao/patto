@@ -38,7 +38,9 @@ void openEmbed(
         return;
       }
       openUrl(embed.url);
-    case EmbedKind_Youtube() || EmbedKind_GooglePhotos():
+    case EmbedKind_Youtube() ||
+        EmbedKind_GooglePhotos() ||
+        EmbedKind_SynologyPhotos():
       openUrl(embed.url);
     case _ when embed.isLocal:
       openUrl(embed.url);
