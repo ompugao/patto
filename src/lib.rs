@@ -23,6 +23,7 @@ pub mod preview;
 pub mod renderer;
 #[cfg(feature = "repository")]
 pub mod repository;
+pub mod synology_photos;
 pub mod task;
 pub mod task_edits;
 pub mod tasks_view;

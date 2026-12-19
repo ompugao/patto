@@ -21,7 +21,8 @@ pub use crate::api::tasks::{PendingGroup, TaskEditResult, TaskItem};
 pub use crate::api::types::{
     AnchorRef, Block, BlockKind, DateKind, EmbedKind, EmbedRef, GooglePhotosMedia, ImageRef,
     InboxPost, NoteMeta, NoteSpan, NoteTableCell, NoteTableRow, OpenGraphMeta, ParseIssue,
-    RenderedNote, TaskDate, TaskInfo, TaskStatus, TextMatch, TextSearchHit,
+    RenderedNote, SynologyPublicShareMedia, TaskDate, TaskInfo, TaskStatus, TextMatch,
+    TextSearchHit,
 };
 
 use crate::api::error::PattoResult;
@@ -157,6 +158,20 @@ pub fn parse_google_photos_page(html: String) -> Option<GooglePhotosMedia> {
         thumbnail_url: media.thumbnail_url,
         video_url: media.video_url,
         title: media.title,
+    })
+}
+
+/// Thumbnail and title from a public Synology Photos share page's HTML.
+pub fn parse_synology_public_share_page(
+    html: String,
+    final_url: String,
+) -> Option<SynologyPublicShareMedia> {
+    patto::synology_photos::parse_public_share_page(&html, &final_url).map(|media| {
+        SynologyPublicShareMedia {
+            thumbnail_url: media.thumbnail_url,
+            title: media.title,
+            is_video: media.is_video,
+        }
     })
 }
 

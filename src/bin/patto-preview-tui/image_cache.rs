@@ -10,6 +10,10 @@ use std::time::Duration;
 use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 
 use crate::math_render;
+use patto::synology_photos::{
+    client::fetch_thumbnail_bytes_blocking as fetch_synology_photos_thumbnail,
+    is_synology_photos_url,
+};
 use patto::utils::{fetch_google_photos_media, is_google_photos_url};
 
 // `Loaded` is the common case, so boxing it to even out the variants would add
@@ -35,24 +39,29 @@ fn is_remote(src: &str) -> bool {
 /// Download and decode a remote image (or a Google Photos share link's
 /// thumbnail). Runs on its own thread, never on the render loop.
 fn download(src: &str, background: Option<[u8; 3]>) -> Result<DynamicImage, String> {
-    let url = if is_google_photos_url(src) {
-        fetch_google_photos_media(src)
-            .ok_or("no Google Photos thumbnail (offline or not shared?)")?
-            .thumbnail_url
+    let bytes = if is_synology_photos_url(src) {
+        fetch_synology_photos_thumbnail(src)?
     } else {
-        src.to_string()
+        let url = if is_google_photos_url(src) {
+            fetch_google_photos_media(src)
+                .ok_or("no Google Photos thumbnail (offline or not shared?)")?
+                .thumbnail_url
+        } else {
+            src.to_string()
+        };
+        let client = reqwest::blocking::Client::builder()
+            .connect_timeout(REMOTE_CONNECT_TIMEOUT)
+            .timeout(REMOTE_TIMEOUT)
+            .build()
+            .map_err(|e| format!("fetch error: {}", e))?;
+        client
+            .get(&url)
+            .send()
+            .and_then(|resp| resp.error_for_status())
+            .and_then(|resp| resp.bytes())
+            .map_err(|e| format!("fetch error: {}", e))?
+            .to_vec()
     };
-    let client = reqwest::blocking::Client::builder()
-        .connect_timeout(REMOTE_CONNECT_TIMEOUT)
-        .timeout(REMOTE_TIMEOUT)
-        .build()
-        .map_err(|e| format!("fetch error: {}", e))?;
-    let bytes = client
-        .get(&url)
-        .send()
-        .and_then(|resp| resp.error_for_status())
-        .and_then(|resp| resp.bytes())
-        .map_err(|e| format!("fetch error: {}", e))?;
     let img = image::load_from_memory(&bytes).map_err(|e| format!("decode error: {}", e))?;
     Ok(match background {
         Some(bg) => flatten_alpha(img, bg),

@@ -66,6 +66,57 @@ export function isGooglePhotosLink(link: string): boolean {
     return link.includes('photos.app.goo.gl') || link.includes('photos.google.com') || link.includes('goo.gl/photos');
 }
 
+export interface SynologyPhotosMedia {
+    thumbnail_url: string;
+    is_video: boolean;
+    title: string | null;
+}
+
+const synologyCache = new Map<string, Promise<SynologyPhotosMedia>>();
+
+export function loadSynologyPhotosMedia(url: string): Promise<SynologyPhotosMedia> {
+    let pending = synologyCache.get(url);
+    if (!pending) {
+        pending = fetch(`/api/synology-photos-embed?url=${encodeURIComponent(url)}`).then(async (response) => {
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to fetch Synology Photos preview');
+            }
+            return data as SynologyPhotosMedia;
+        });
+        pending.catch(() => synologyCache.delete(url));
+        synologyCache.set(url, pending);
+    }
+    return pending;
+}
+
+const SYNOLOGY_PUBLIC_SHARE_RE = /^(\/photo)?\/mo\/sharing\/[A-Za-z0-9_-]{4,64}\/?$/;
+
+export function isSynologyPhotosLink(link: string): boolean {
+    try {
+        const u = new URL(link);
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+        if (SYNOLOGY_PUBLIC_SHARE_RE.test(u.pathname)) return true;
+        if (!u.hash) return false;
+        const fragPath = u.hash.slice(1).split('?')[0];
+        const segments = fragPath.split('/').filter(Boolean);
+        if (segments.length < 2) return false;
+        const space = segments[0];
+        if (space !== 'personal_space' && space !== 'shared_space' && space !== 'album') {
+            return false;
+        }
+        for (let i = 0; i + 1 < segments.length; i++) {
+            const marker = segments[i];
+            if ((marker === 'item' || marker === 'album' || marker === 'folder') && /^\d+$/.test(segments[i + 1])) {
+                return true;
+            }
+        }
+        return false;
+    } catch {
+        return false;
+    }
+}
+
 const TWITTER_HOSTS = new Set(['twitter.com', 'www.twitter.com', 'mobile.twitter.com', 'x.com', 'www.x.com']);
 
 // Matched on the host rather than as a substring: 'x.com' is the tail of

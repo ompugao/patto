@@ -98,6 +98,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SyncReport dco_decode_box_autoadd_sync_report(dynamic raw);
 
   @protected
+  SynologyPublicShareMedia dco_decode_box_autoadd_synology_public_share_media(
+    dynamic raw,
+  );
+
+  @protected
   TaskDate dco_decode_box_autoadd_task_date(dynamic raw);
 
   @protected
@@ -274,6 +279,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Suggestion? dco_decode_opt_box_autoadd_suggestion(dynamic raw);
 
   @protected
+  SynologyPublicShareMedia?
+  dco_decode_opt_box_autoadd_synology_public_share_media(dynamic raw);
+
+  @protected
   TaskDate? dco_decode_opt_box_autoadd_task_date(dynamic raw);
 
   @protected
@@ -314,6 +323,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncReport dco_decode_sync_report(dynamic raw);
+
+  @protected
+  SynologyPublicShareMedia dco_decode_synology_public_share_media(dynamic raw);
 
   @protected
   TaskDate dco_decode_task_date(dynamic raw);
@@ -430,6 +442,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncReport sse_decode_box_autoadd_sync_report(SseDeserializer deserializer);
+
+  @protected
+  SynologyPublicShareMedia sse_decode_box_autoadd_synology_public_share_media(
+    SseDeserializer deserializer,
+  );
 
   @protected
   TaskDate sse_decode_box_autoadd_task_date(SseDeserializer deserializer);
@@ -624,6 +641,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  SynologyPublicShareMedia?
+  sse_decode_opt_box_autoadd_synology_public_share_media(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TaskDate? sse_decode_opt_box_autoadd_task_date(SseDeserializer deserializer);
 
   @protected
@@ -664,6 +687,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncReport sse_decode_sync_report(SseDeserializer deserializer);
+
+  @protected
+  SynologyPublicShareMedia sse_decode_synology_public_share_media(
+    SseDeserializer deserializer,
+  );
 
   @protected
   TaskDate sse_decode_task_date(SseDeserializer deserializer);
@@ -809,6 +837,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_sync_report(
     SyncReport self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_synology_public_share_media(
+    SynologyPublicShareMedia self,
     SseSerializer serializer,
   );
 
@@ -1047,6 +1081,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_synology_public_share_media(
+    SynologyPublicShareMedia? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_task_date(
     TaskDate? self,
     SseSerializer serializer,
@@ -1099,6 +1139,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_sync_report(SyncReport self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_synology_public_share_media(
+    SynologyPublicShareMedia self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_task_date(TaskDate self, SseSerializer serializer);

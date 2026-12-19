@@ -1,5 +1,8 @@
 import type { CSSProperties } from 'react';
 import { nodeText } from '../../ast';
+import { isSynologyPhotosLink, loadSynologyPhotosMedia } from '../../embeds';
+import { useEmbedData } from '../../hooks/useEmbedData';
+import { useNearViewport } from '../../hooks/useNearViewport';
 import ImageLightbox from '../ImageLightbox';
 import { NodeList, type NodeProps } from '../RenderNode';
 
@@ -49,10 +52,44 @@ export function LinkNode({ node }: NodeProps) {
     );
 }
 
+function SynologyImage({ src, alt }: { src: string; alt?: string }) {
+    const [ref, nearViewport] = useNearViewport<HTMLSpanElement>();
+    const { loading, data: media, error } = useEmbedData(src, loadSynologyPhotosMedia, nearViewport);
+
+    if (loading) {
+        return (
+            <span
+                ref={ref}
+                className="inline-block px-2 py-1 text-xs text-slate-400 bg-slate-100 rounded animate-pulse"
+            >
+                {alt || 'Loading Synology Photos...'}
+            </span>
+        );
+    }
+    if (error || !media) {
+        return (
+            <a
+                href={src}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={error ?? undefined}
+                className="text-blue-500 hover:underline break-all"
+            >
+                {alt || src}
+            </a>
+        );
+    }
+    return <ImageLightbox src={media.thumbnail_url} alt={alt || media.title || undefined} />;
+}
+
 export function ImageNode({ node }: NodeProps) {
     let src = node.value.kind.src ?? '';
+    const alt = node.value.kind.alt || undefined;
+    if (src && isSynologyPhotosLink(src)) {
+        return <SynologyImage src={src} alt={alt} />;
+    }
     if (src && !src.startsWith('http') && !src.startsWith('data:')) {
         src = `/api/files/${encodeURIComponent(src)}`;
     }
-    return <ImageLightbox src={src} alt={node.value.kind.alt || undefined} />;
+    return <ImageLightbox src={src} alt={alt} />;
 }

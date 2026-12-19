@@ -113,6 +113,9 @@ sealed class EmbedKind with _$EmbedKind {
 
   /// A public Google Photos share link; its thumbnail is looked up lazily.
   const factory EmbedKind.googlePhotos() = EmbedKind_GooglePhotos;
+
+  /// A Synology Photos public share or private link; resolved lazily.
+  const factory EmbedKind.synologyPhotos() = EmbedKind_SynologyPhotos;
   const factory EmbedKind.twitter() = EmbedKind_Twitter;
   const factory EmbedKind.speakerDeck() = EmbedKind_SpeakerDeck;
   const factory EmbedKind.slideShare() = EmbedKind_SlideShare;
@@ -415,6 +418,31 @@ class RenderedNote {
           blocks == other.blocks &&
           anchors == other.anchors &&
           errors == other.errors;
+}
+
+/// Media behind a public Synology Photos share link, parsed from its Open Graph tags.
+class SynologyPublicShareMedia {
+  final String thumbnailUrl;
+  final String? title;
+  final bool isVideo;
+
+  const SynologyPublicShareMedia({
+    required this.thumbnailUrl,
+    this.title,
+    required this.isVideo,
+  });
+
+  @override
+  int get hashCode => thumbnailUrl.hashCode ^ title.hashCode ^ isVideo.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SynologyPublicShareMedia &&
+          runtimeType == other.runtimeType &&
+          thumbnailUrl == other.thumbnailUrl &&
+          title == other.title &&
+          isVideo == other.isVideo;
 }
 
 /// A task field rendered for display, e.g. `2026-12-31` / `2026-12-31T09:00`.

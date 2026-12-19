@@ -1,8 +1,9 @@
-import { isGooglePhotosLink, isTwitterLink, pdfSrc, SLIDE_SHARE, SPEAKER_DECK } from '../embeds';
+import { isGooglePhotosLink, isSynologyPhotosLink, isTwitterLink, pdfSrc, SLIDE_SHARE, SPEAKER_DECK } from '../embeds';
 import OEmbedBlock from './OEmbedBlock';
 import TwitterBlock from './TwitterBlock';
 import PdfBlock from './PdfBlock';
 import GooglePhotosBlock from './GooglePhotosBlock';
+import SynologyPhotosBlock from './SynologyPhotosBlock';
 import IframeEmbed from './IframeEmbed';
 
 interface EmbedBlockProps {
@@ -25,6 +26,9 @@ export default function EmbedBlock({ link, title }: EmbedBlockProps) {
     }
     if (isGooglePhotosLink(link)) {
         return <GooglePhotosBlock url={link} title={title} />;
+    }
+    if (isSynologyPhotosLink(link)) {
+        return <SynologyPhotosBlock url={link} title={title} />;
     }
     return <IframeEmbed link={link} title={title} />;
 }

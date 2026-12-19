@@ -115,6 +115,15 @@ Future<String> blockMarkdown({required String source}) =>
 Future<GooglePhotosMedia?> parseGooglePhotosPage({required String html}) =>
     RustLib.instance.api.crateFrbApiParseGooglePhotosPage(html: html);
 
+/// Thumbnail and title from a public Synology Photos share page's HTML.
+Future<SynologyPublicShareMedia?> parseSynologyPublicSharePage({
+  required String html,
+  required String finalUrl,
+}) => RustLib.instance.api.crateFrbApiParseSynologyPublicSharePage(
+  html: html,
+  finalUrl: finalUrl,
+);
+
 /// Title, thumbnail and description from a page's Open Graph tags, for embeds
 /// whose site offers no oEmbed endpoint (Speaker Deck) or none at all.
 Future<OpenGraphMeta> parseOpenGraph({required String html}) =>

@@ -42,6 +42,11 @@ class EmbedCard extends StatelessWidget {
         title: embed.title,
         textScale: textScale,
       ),
+      EmbedKind_SynologyPhotos() => SynologyPhotosCard(
+        url: embed.url,
+        title: embed.title,
+        textScale: textScale,
+      ),
       EmbedKind_Pdf() => EmbedTile(
         icon: Icons.picture_as_pdf_outlined,
         title: embed.title ?? _fileName,

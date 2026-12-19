@@ -77,7 +77,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -184188581;
+  int get rustContentHash => 1131575761;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -189,6 +189,11 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<OpenGraphMeta> crateFrbApiParseOpenGraph({required String html});
+
+  Future<SynologyPublicShareMedia?> crateFrbApiParseSynologyPublicSharePage({
+    required String html,
+    required String finalUrl,
+  });
 
   Future<PendingConflict?> crateFrbApiPendingConflict({required String root});
 
@@ -1065,6 +1070,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "parse_open_graph", argNames: ["html"]);
 
   @override
+  Future<SynologyPublicShareMedia?> crateFrbApiParseSynologyPublicSharePage({
+    required String html,
+    required String finalUrl,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(html, serializer);
+          sse_encode_String(finalUrl, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 25,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_opt_box_autoadd_synology_public_share_media,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateFrbApiParseSynologyPublicSharePageConstMeta,
+        argValues: [html, finalUrl],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateFrbApiParseSynologyPublicSharePageConstMeta =>
+      const TaskConstMeta(
+        debugName: "parse_synology_public_share_page",
+        argNames: ["html", "finalUrl"],
+      );
+
+  @override
   Future<PendingConflict?> crateFrbApiPendingConflict({required String root}) {
     return handler.executeNormal(
       NormalTask(
@@ -1074,7 +1115,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1102,7 +1143,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1134,7 +1175,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1161,7 +1202,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(relPath, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -1190,7 +1231,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1219,7 +1260,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(root, serializer);
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 31)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -1253,7 +1294,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1291,7 +1332,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 32,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1329,7 +1370,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1363,7 +1404,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1399,7 +1440,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 36,
             port: port_,
           );
         },
@@ -1606,6 +1647,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SynologyPublicShareMedia dco_decode_box_autoadd_synology_public_share_media(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_synology_public_share_media(raw);
+  }
+
+  @protected
   TaskDate dco_decode_box_autoadd_task_date(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_task_date(raw);
@@ -1695,14 +1744,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 1:
         return EmbedKind_GooglePhotos();
       case 2:
-        return EmbedKind_Twitter();
+        return EmbedKind_SynologyPhotos();
       case 3:
-        return EmbedKind_SpeakerDeck();
+        return EmbedKind_Twitter();
       case 4:
-        return EmbedKind_SlideShare();
+        return EmbedKind_SpeakerDeck();
       case 5:
-        return EmbedKind_Pdf();
+        return EmbedKind_SlideShare();
       case 6:
+        return EmbedKind_Pdf();
+      case 7:
         return EmbedKind_Other();
       default:
         throw Exception("unreachable");
@@ -2204,6 +2255,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SynologyPublicShareMedia?
+  dco_decode_opt_box_autoadd_synology_public_share_media(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_synology_public_share_media(raw);
+  }
+
+  @protected
   TaskDate? dco_decode_opt_box_autoadd_task_date(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_task_date(raw);
@@ -2377,6 +2437,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       pushed: dco_decode_bool(arr[3]),
       conflictCleared: dco_decode_bool(arr[4]),
       changedPaths: dco_decode_list_String(arr[5]),
+    );
+  }
+
+  @protected
+  SynologyPublicShareMedia dco_decode_synology_public_share_media(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return SynologyPublicShareMedia(
+      thumbnailUrl: dco_decode_String(arr[0]),
+      title: dco_decode_opt_String(arr[1]),
+      isVideo: dco_decode_bool(arr[2]),
     );
   }
 
@@ -2711,6 +2784,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SynologyPublicShareMedia sse_decode_box_autoadd_synology_public_share_media(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_synology_public_share_media(deserializer));
+  }
+
+  @protected
   TaskDate sse_decode_box_autoadd_task_date(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_task_date(deserializer));
@@ -2811,14 +2892,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       case 1:
         return EmbedKind_GooglePhotos();
       case 2:
-        return EmbedKind_Twitter();
+        return EmbedKind_SynologyPhotos();
       case 3:
-        return EmbedKind_SpeakerDeck();
+        return EmbedKind_Twitter();
       case 4:
-        return EmbedKind_SlideShare();
+        return EmbedKind_SpeakerDeck();
       case 5:
-        return EmbedKind_Pdf();
+        return EmbedKind_SlideShare();
       case 6:
+        return EmbedKind_Pdf();
+      case 7:
         return EmbedKind_Other();
       default:
         throw UnimplementedError('');
@@ -3486,6 +3569,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SynologyPublicShareMedia?
+  sse_decode_opt_box_autoadd_synology_public_share_media(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_synology_public_share_media(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   TaskDate? sse_decode_opt_box_autoadd_task_date(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -3679,6 +3776,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       pushed: var_pushed,
       conflictCleared: var_conflictCleared,
       changedPaths: var_changedPaths,
+    );
+  }
+
+  @protected
+  SynologyPublicShareMedia sse_decode_synology_public_share_media(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_thumbnailUrl = sse_decode_String(deserializer);
+    var var_title = sse_decode_opt_String(deserializer);
+    var var_isVideo = sse_decode_bool(deserializer);
+    return SynologyPublicShareMedia(
+      thumbnailUrl: var_thumbnailUrl,
+      title: var_title,
+      isVideo: var_isVideo,
     );
   }
 
@@ -4036,6 +4148,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_synology_public_share_media(
+    SynologyPublicShareMedia self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_synology_public_share_media(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_task_date(
     TaskDate self,
     SseSerializer serializer,
@@ -4120,16 +4241,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         sse_encode_String(videoId, serializer);
       case EmbedKind_GooglePhotos():
         sse_encode_i_32(1, serializer);
-      case EmbedKind_Twitter():
+      case EmbedKind_SynologyPhotos():
         sse_encode_i_32(2, serializer);
-      case EmbedKind_SpeakerDeck():
+      case EmbedKind_Twitter():
         sse_encode_i_32(3, serializer);
-      case EmbedKind_SlideShare():
+      case EmbedKind_SpeakerDeck():
         sse_encode_i_32(4, serializer);
-      case EmbedKind_Pdf():
+      case EmbedKind_SlideShare():
         sse_encode_i_32(5, serializer);
-      case EmbedKind_Other():
+      case EmbedKind_Pdf():
         sse_encode_i_32(6, serializer);
+      case EmbedKind_Other():
+        sse_encode_i_32(7, serializer);
     }
   }
 
@@ -4701,6 +4824,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_synology_public_share_media(
+    SynologyPublicShareMedia? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_synology_public_share_media(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_task_date(
     TaskDate? self,
     SseSerializer serializer,
@@ -4861,6 +4997,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self.pushed, serializer);
     sse_encode_bool(self.conflictCleared, serializer);
     sse_encode_list_String(self.changedPaths, serializer);
+  }
+
+  @protected
+  void sse_encode_synology_public_share_media(
+    SynologyPublicShareMedia self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.thumbnailUrl, serializer);
+    sse_encode_opt_String(self.title, serializer);
+    sse_encode_bool(self.isVideo, serializer);
   }
 
   @protected

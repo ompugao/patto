@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -184188581;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1131575761;
 
 // Section: executor
 
@@ -905,6 +905,43 @@ fn wire__crate__frb_api__parse_open_graph_impl(
         },
     )
 }
+fn wire__crate__frb_api__parse_synology_public_share_page_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "parse_synology_public_share_page",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_html = <String>::sse_decode(&mut deserializer);
+            let api_final_url = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::frb_api::parse_synology_public_share_page(
+                        api_html,
+                        api_final_url,
+                    ))?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__frb_api__pending_conflict_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1551,18 +1588,21 @@ impl SseDecode for crate::api::types::EmbedKind {
                 return crate::api::types::EmbedKind::GooglePhotos;
             }
             2 => {
-                return crate::api::types::EmbedKind::Twitter;
+                return crate::api::types::EmbedKind::SynologyPhotos;
             }
             3 => {
-                return crate::api::types::EmbedKind::SpeakerDeck;
+                return crate::api::types::EmbedKind::Twitter;
             }
             4 => {
-                return crate::api::types::EmbedKind::SlideShare;
+                return crate::api::types::EmbedKind::SpeakerDeck;
             }
             5 => {
-                return crate::api::types::EmbedKind::Pdf;
+                return crate::api::types::EmbedKind::SlideShare;
             }
             6 => {
+                return crate::api::types::EmbedKind::Pdf;
+            }
+            7 => {
                 return crate::api::types::EmbedKind::Other;
             }
             _ => {
@@ -2323,6 +2363,19 @@ impl SseDecode for Option<crate::api::merge::Suggestion> {
     }
 }
 
+impl SseDecode for Option<crate::api::types::SynologyPublicShareMedia> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::types::SynologyPublicShareMedia>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::types::TaskDate> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2569,6 +2622,20 @@ impl SseDecode for crate::api::git::SyncReport {
     }
 }
 
+impl SseDecode for crate::api::types::SynologyPublicShareMedia {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_thumbnailUrl = <String>::sse_decode(deserializer);
+        let mut var_title = <Option<String>>::sse_decode(deserializer);
+        let mut var_isVideo = <bool>::sse_decode(deserializer);
+        return crate::api::types::SynologyPublicShareMedia {
+            thumbnail_url: var_thumbnailUrl,
+            title: var_title,
+            is_video: var_isVideo,
+        };
+    }
+}
+
 impl SseDecode for crate::api::types::TaskDate {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -2748,15 +2815,21 @@ fn pde_ffi_dispatcher_primary_impl(
             wire__crate__frb_api__parse_google_photos_page_impl(port, ptr, rust_vec_len, data_len)
         }
         24 => wire__crate__frb_api__parse_open_graph_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__frb_api__pending_conflict_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__frb_api__pending_tasks_impl(port, ptr, rust_vec_len, data_len),
-        27 => wire__crate__frb_api__read_note_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__frb_api__render_note_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__frb_api__search_notes_impl(port, ptr, rust_vec_len, data_len),
-        32 => wire__crate__frb_api__search_text_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__frb_api__set_task_status_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__frb_api__two_hop_links_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__frb_api__write_note_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__frb_api__parse_synology_public_share_page_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        26 => wire__crate__frb_api__pending_conflict_impl(port, ptr, rust_vec_len, data_len),
+        27 => wire__crate__frb_api__pending_tasks_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__frb_api__read_note_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__frb_api__render_note_impl(port, ptr, rust_vec_len, data_len),
+        32 => wire__crate__frb_api__search_notes_impl(port, ptr, rust_vec_len, data_len),
+        33 => wire__crate__frb_api__search_text_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__frb_api__set_task_status_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__frb_api__two_hop_links_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__frb_api__write_note_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2772,8 +2845,8 @@ fn pde_ffi_dispatcher_sync_impl(
         3 => wire__crate__frb_api__browser_user_agent_impl(ptr, rust_vec_len, data_len),
         21 => wire__crate__frb_api__note_exists_impl(ptr, rust_vec_len, data_len),
         22 => wire__crate__frb_api__note_name_to_rel_path_impl(ptr, rust_vec_len, data_len),
-        28 => wire__crate__frb_api__rel_path_to_note_name_impl(ptr, rust_vec_len, data_len),
-        30 => wire__crate__frb_api__resolve_wiki_link_impl(ptr, rust_vec_len, data_len),
+        29 => wire__crate__frb_api__rel_path_to_note_name_impl(ptr, rust_vec_len, data_len),
+        31 => wire__crate__frb_api__resolve_wiki_link_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -3011,11 +3084,12 @@ impl flutter_rust_bridge::IntoDart for crate::api::types::EmbedKind {
                 [0.into_dart(), video_id.into_into_dart().into_dart()].into_dart()
             }
             crate::api::types::EmbedKind::GooglePhotos => [1.into_dart()].into_dart(),
-            crate::api::types::EmbedKind::Twitter => [2.into_dart()].into_dart(),
-            crate::api::types::EmbedKind::SpeakerDeck => [3.into_dart()].into_dart(),
-            crate::api::types::EmbedKind::SlideShare => [4.into_dart()].into_dart(),
-            crate::api::types::EmbedKind::Pdf => [5.into_dart()].into_dart(),
-            crate::api::types::EmbedKind::Other => [6.into_dart()].into_dart(),
+            crate::api::types::EmbedKind::SynologyPhotos => [2.into_dart()].into_dart(),
+            crate::api::types::EmbedKind::Twitter => [3.into_dart()].into_dart(),
+            crate::api::types::EmbedKind::SpeakerDeck => [4.into_dart()].into_dart(),
+            crate::api::types::EmbedKind::SlideShare => [5.into_dart()].into_dart(),
+            crate::api::types::EmbedKind::Pdf => [6.into_dart()].into_dart(),
+            crate::api::types::EmbedKind::Other => [7.into_dart()].into_dart(),
             _ => {
                 unimplemented!("");
             }
@@ -3835,6 +3909,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::git::SyncReport>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::types::SynologyPublicShareMedia {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.thumbnail_url.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.is_video.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::types::SynologyPublicShareMedia
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::types::SynologyPublicShareMedia>
+    for crate::api::types::SynologyPublicShareMedia
+{
+    fn into_into_dart(self) -> crate::api::types::SynologyPublicShareMedia {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::types::TaskDate {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -4211,20 +4307,23 @@ impl SseEncode for crate::api::types::EmbedKind {
             crate::api::types::EmbedKind::GooglePhotos => {
                 <i32>::sse_encode(1, serializer);
             }
-            crate::api::types::EmbedKind::Twitter => {
+            crate::api::types::EmbedKind::SynologyPhotos => {
                 <i32>::sse_encode(2, serializer);
             }
-            crate::api::types::EmbedKind::SpeakerDeck => {
+            crate::api::types::EmbedKind::Twitter => {
                 <i32>::sse_encode(3, serializer);
             }
-            crate::api::types::EmbedKind::SlideShare => {
+            crate::api::types::EmbedKind::SpeakerDeck => {
                 <i32>::sse_encode(4, serializer);
             }
-            crate::api::types::EmbedKind::Pdf => {
+            crate::api::types::EmbedKind::SlideShare => {
                 <i32>::sse_encode(5, serializer);
             }
-            crate::api::types::EmbedKind::Other => {
+            crate::api::types::EmbedKind::Pdf => {
                 <i32>::sse_encode(6, serializer);
+            }
+            crate::api::types::EmbedKind::Other => {
+                <i32>::sse_encode(7, serializer);
             }
             _ => {
                 unimplemented!("");
@@ -4835,6 +4934,16 @@ impl SseEncode for Option<crate::api::merge::Suggestion> {
     }
 }
 
+impl SseEncode for Option<crate::api::types::SynologyPublicShareMedia> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::types::SynologyPublicShareMedia>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::types::TaskDate> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -5032,6 +5141,15 @@ impl SseEncode for crate::api::git::SyncReport {
         <bool>::sse_encode(self.pushed, serializer);
         <bool>::sse_encode(self.conflict_cleared, serializer);
         <Vec<String>>::sse_encode(self.changed_paths, serializer);
+    }
+}
+
+impl SseEncode for crate::api::types::SynologyPublicShareMedia {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.thumbnail_url, serializer);
+        <Option<String>>::sse_encode(self.title, serializer);
+        <bool>::sse_encode(self.is_video, serializer);
     }
 }
 

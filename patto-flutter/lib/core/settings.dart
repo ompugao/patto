@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'synology_photos.dart';
 import 'workspace.dart';
 
 /// Everything the user configures. Access tokens are the only secrets and are
@@ -18,6 +19,7 @@ class Settings {
     this.themeMode = ThemeMode.system,
     this.fontScale = 1.0,
     this.inboxNoteName = defaultInboxNoteName,
+    this.synologyPhotos = const SynologyPhotosAccount(),
   });
 
   /// The smallest and largest note text the appearance setting offers.
@@ -64,6 +66,9 @@ class Settings {
   /// The note that inbox posts are appended to.
   final String inboxNoteName;
 
+  /// Optional Synology Photos credentials for private embed links.
+  final SynologyPhotosAccount synologyPhotos;
+
   /// The identity commits are made under; git refuses an empty one.
   String get commitAuthorName => authorName.isEmpty ? 'Patto' : authorName;
   String get commitAuthorEmail =>
@@ -85,6 +90,7 @@ class Settings {
     ThemeMode? themeMode,
     double? fontScale,
     String? inboxNoteName,
+    SynologyPhotosAccount? synologyPhotos,
   }) {
     return Settings(
       workspaces: workspaces ?? this.workspaces,
@@ -96,6 +102,7 @@ class Settings {
       themeMode: themeMode ?? this.themeMode,
       fontScale: fontScale ?? this.fontScale,
       inboxNoteName: inboxNoteName ?? this.inboxNoteName,
+      synologyPhotos: synologyPhotos ?? this.synologyPhotos,
     );
   }
 
@@ -133,6 +140,8 @@ class SettingsStore {
 
   /// The key used before workspaces existed.
   static const _legacyTokenKey = 'patto.git.token';
+  static const _synologyPasswordKey = 'patto.synology.password';
+  static const _synologyDeviceIdKey = 'patto.synology.device_id';
 
   Future<Settings> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -166,6 +175,15 @@ class SettingsStore {
         Settings.maxFontScale,
       ),
       inboxNoteName: _noteName(prefs.getString('inboxNoteName')),
+      synologyPhotos: SynologyPhotosAccount(
+        hosts: prefs.getStringList('synologyHosts') ?? const [],
+        account: prefs.getString('synologyAccount') ?? '',
+        password: await _readSecret(_synologyPasswordKey),
+        deviceId: await _readSecret(_synologyDeviceIdKey),
+        deviceName:
+            prefs.getString('synologyDeviceName') ??
+            SynologyPhotosAccount.defaultDeviceName,
+      ),
     );
   }
 
@@ -192,6 +210,14 @@ class SettingsStore {
     await prefs.setString('themeMode', settings.themeMode.name);
     await prefs.setDouble('fontScale', settings.fontScale);
     await prefs.setString('inboxNoteName', settings.inboxNoteName);
+    await prefs.setStringList('synologyHosts', settings.synologyPhotos.hosts);
+    await prefs.setString('synologyAccount', settings.synologyPhotos.account);
+    await prefs.setString(
+      'synologyDeviceName',
+      settings.synologyPhotos.deviceName,
+    );
+    await _writeSecret(_synologyPasswordKey, settings.synologyPhotos.password);
+    await _writeSecret(_synologyDeviceIdKey, settings.synologyPhotos.deviceId);
 
     for (final workspace in settings.workspaces) {
       await _writeToken(workspace.id, workspace.token);
@@ -260,26 +286,32 @@ class SettingsStore {
     return workspace;
   }
 
-  Future<String> _readToken(String workspaceId) async {
+  Future<String> _readToken(String workspaceId) =>
+      _readSecret(_tokenKey(workspaceId));
+
+  Future<void> _writeToken(String workspaceId, String token) =>
+      _writeSecret(_tokenKey(workspaceId), token);
+
+  Future<String> _readSecret(String key) async {
     try {
-      return await _secure.read(key: _tokenKey(workspaceId)) ?? '';
+      return await _secure.read(key: key) ?? '';
     } on Exception {
       // A corrupt or unreadable keystore must not block startup; the user can
-      // re-enter the token in settings.
+      // re-enter the secret in settings.
       return '';
     }
   }
 
-  Future<void> _writeToken(String workspaceId, String token) async {
+  Future<void> _writeSecret(String key, String value) async {
     try {
-      if (token.isEmpty) {
-        await _secure.delete(key: _tokenKey(workspaceId));
+      if (value.isEmpty) {
+        await _secure.delete(key: key);
       } else {
-        await _secure.write(key: _tokenKey(workspaceId), value: token);
+        await _secure.write(key: key, value: value);
       }
     } on Exception {
-      // Saving the token can fail on devices with a broken keystore; the rest
-      // of the settings are still worth keeping.
+      // Saving secrets can fail on devices with a broken keystore; the rest of
+      // the settings are still worth keeping.
     }
   }
 }
